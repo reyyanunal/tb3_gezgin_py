@@ -3,7 +3,7 @@
 <package format="3">
   <name>tb3_gezgin_py</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>TurtleBot3 ile haritada bes noktaya otonom gezinme</description>
   <maintainer email="reyyanunal18@gmail.com">reyan</maintainer>
   <license>Apache-2.0</license>
 
