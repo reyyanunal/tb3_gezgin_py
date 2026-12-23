@@ -20,11 +20,13 @@ def main():
         rclpy.shutdown()
         return
 
-    # RViz2 ile belirlenen robot konumunu bekle
+    # Robotun baslangic konumunun belirlenmesini bekle
     while rclpy.ok() and not navigator.initial_pose_received:
         rclpy.spin_once(navigator, timeout_sec=1.0)
 
     navigator.waitUntilNav2Active()
+
+    basarili_hedef = 0
 
     # Bes hedefe sirayla git
     for i in range(5):
@@ -37,14 +39,58 @@ def main():
         hedef.pose.position.y = y_listesi[i]
         hedef.pose.orientation.w = 1.0
 
+        navigator.get_logger().info(
+            f'Hedef {i + 1}/5: ({x_listesi[i]}, {y_listesi[i]})'
+        )
+
         if not navigator.goToPose(hedef):
+            navigator.get_logger().error(
+                f'Hedef {i + 1}: BASARISIZ - Hedef kabul edilmedi.'
+            )
             break
 
         while not navigator.isTaskComplete():
             pass
 
-        if navigator.getResult() != TaskResult.SUCCEEDED:
+        sonuc = navigator.getResult()
+
+        if sonuc == TaskResult.SUCCEEDED:
+            basarili_hedef += 1
+            navigator.get_logger().info(
+                f'Hedef {i + 1}: BASARILI'
+            )
+
+        elif sonuc == TaskResult.CANCELED:
+            navigator.get_logger().warn(
+                f'Hedef {i + 1}: IPTAL EDILDI'
+            )
             break
+
+        elif sonuc == TaskResult.FAILED:
+            navigator.get_logger().error(
+                f'Hedef {i + 1}: BASARISIZ'
+            )
+            break
+
+        else:
+            navigator.get_logger().error(
+                f'Hedef {i + 1}: BILINMEYEN SONUC'
+            )
+            break
+
+    # Gorev sonucunu yazdir
+    navigator.get_logger().info(
+        f'Tamamlanan hedef sayisi: {basarili_hedef}/5'
+    )
+
+    if basarili_hedef == 5:
+        navigator.get_logger().info(
+            'Tum hedeflere basariyla ulasildi.'
+        )
+    else:
+        navigator.get_logger().warn(
+            'Navigasyon gorevi tamamlanamadi.'
+        )
 
     navigator.destroy_node()
     rclpy.shutdown()
